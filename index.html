@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0614">
+<title>لميرا 🌹</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #2a0614;
+    --bg2: #4a0d25;
+    --rose: #ff4d79;
+    --rose-soft: #ff9bb5;
+    --gold: #f6d9a8;
+    --cream: #fff3f6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+    background: radial-gradient(ellipse at top, var(--bg2), var(--bg) 70%);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body.locked { overflow: hidden; height: 100vh; }
+  .title-font { font-family: "Aref Ruqaa", "Amiri", serif; }
+
+  #fx { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+  /* ---------- Lock screen ---------- */
+  #lock {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #5a1030 0%, #1d0410 80%);
+    transition: opacity 1s ease, visibility 1s;
+    padding: 24px; text-align: center;
+  }
+  #lock.gone { opacity: 0; visibility: hidden; }
+  .lock-rose { width: 110px; height: 110px; margin-bottom: 10px; filter: drop-shadow(0 0 24px rgba(255,77,121,0.7)); animation: float 4s ease-in-out infinite; }
+  #lock h2 { font-size: 2rem; margin-bottom: 6px; color: var(--gold); }
+  #lock p { opacity: 0.8; margin-bottom: 22px; }
+  .dots { display: flex; gap: 12px; margin-bottom: 20px; direction: ltr; }
+  .dots span {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid var(--rose-soft); transition: all 0.2s;
+  }
+  .dots span.on { background: var(--rose); border-color: var(--rose); box-shadow: 0 0 12px var(--rose); }
+  .keypad { display: grid; grid-template-columns: repeat(3, 70px); gap: 14px; direction: ltr; }
+  .keypad button {
+    height: 70px; border-radius: 50%; border: 1px solid rgba(255,155,181,0.4);
+    background: rgba(255,255,255,0.06); color: var(--cream);
+    font-size: 1.6rem; font-family: inherit; cursor: pointer;
+    backdrop-filter: blur(4px); transition: transform 0.15s, background 0.15s;
+  }
+  .keypad button:active { transform: scale(0.9); background: rgba(255,77,121,0.4); }
+  .keypad .ghost { visibility: hidden; }
+  .shake { animation: shake 0.45s; }
+  #lockMsg { height: 1.4em; margin-top: 18px; color: var(--rose-soft); }
+
+  /* ---------- Music gate ---------- */
+  #gate {
+    position: fixed; inset: 0; z-index: 40;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #5a1030 0%, #1d0410 85%);
+    text-align: center; padding: 24px;
+    transition: opacity 1.2s ease, visibility 1.2s;
+  }
+  #gate.show { display: flex; }
+  #gate.gone { opacity: 0; visibility: hidden; }
+  #gate h2 { font-size: 2.2rem; color: var(--gold); margin-bottom: 8px; }
+  #gate p { opacity: 0.85; margin-bottom: 28px; line-height: 1.8; }
+  .glow-btn {
+    font-family: inherit; font-size: 1.2rem; padding: 15px 42px; border: none; border-radius: 60px;
+    background: linear-gradient(135deg, var(--rose), #c2185b); color: #fff; cursor: pointer;
+    box-shadow: 0 0 30px rgba(255,77,121,0.6); animation: pulse 2s infinite;
+  }
+
+  /* ---------- Main story ---------- */
+  main { position: relative; z-index: 2; }
+  section {
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 70px 24px; text-align: center;
+  }
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 1.2s ease, transform 1.2s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  .hero-rose { width: 170px; max-width: 50vw; filter: drop-shadow(0 0 30px rgba(255,77,121,0.65)); animation: float 5s ease-in-out infinite; }
+  .hero h1 { font-size: clamp(3.4rem, 15vw, 6rem); color: var(--gold); text-shadow: 0 0 30px rgba(246,217,168,0.4); line-height: 1.2; }
+  .hero .sub { font-size: 1.25rem; opacity: 0.9; margin-top: 10px; min-height: 2.4em; }
+  .scroll-hint { margin-top: 38px; opacity: 0.7; animation: bob 1.8s infinite; font-size: 0.95rem; }
+
+  .glass {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,155,181,0.25);
+    backdrop-filter: blur(10px); border-radius: 28px; padding: 34px 26px;
+    max-width: 460px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  }
+  .glass h2 { font-size: 2rem; color: var(--gold); margin-bottom: 16px; }
+  .glass p { font-size: 1.15rem; line-height: 2; margin-bottom: 8px; font-weight: 300; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 460px; width: 100%; margin-top: 18px; }
+  .chip {
+    padding: 22px 12px; border-radius: 20px; background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,155,181,0.25); font-size: 1.05rem; line-height: 1.7;
+  }
+  .chip b { display: block; font-size: 2rem; margin-bottom: 6px; }
+
+  .big-quote { font-size: clamp(1.6rem, 6.5vw, 2.4rem); line-height: 2; max-width: 520px; color: var(--cream); }
+  .big-quote em { font-style: normal; color: var(--rose-soft); }
+
+  .ask h2 { font-size: clamp(2rem, 9vw, 3rem); color: var(--gold); margin-bottom: 26px; }
+  .btns { display: flex; gap: 18px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 120px; width: 100%; max-width: 360px; position: relative; }
+  .btn { font-family: inherit; font-size: 1.2rem; padding: 14px 36px; border-radius: 60px; border: none; cursor: pointer; }
+  .yes { background: linear-gradient(135deg, var(--rose), #c2185b); color: #fff; box-shadow: 0 0 26px rgba(255,77,121,0.6); }
+  .no { background: rgba(255,255,255,0.12); color: var(--cream); border: 1px solid rgba(255,155,181,0.4); transition: all 0.25s; }
+
+  #final { display: none; }
+  #final.show { display: flex; }
+  #final h2 { font-size: clamp(2.4rem, 11vw, 4rem); color: var(--gold); margin-bottom: 14px; }
+  #final p { font-size: 1.3rem; line-height: 2; max-width: 460px; }
+
+  #mute {
+    position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: 14px; z-index: 30;
+    width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,155,181,0.4);
+    background: rgba(0,0,0,0.35); color: #fff; font-size: 1.2rem; cursor: pointer; display: none;
+    backdrop-filter: blur(6px);
+  }
+  #mute.show { display: block; }
+
+  @keyframes float { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-14px) rotate(2deg); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-10px); } 40%,80% { transform: translateX(10px); } }
+  @keyframes bloom { from { transform: scale(0.2) rotate(-40deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+  .bloom { animation: bloom 2s cubic-bezier(.2,.9,.3,1.2) both; }
+</style>
+</head>
+<body class="locked">
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <radialGradient id="pg" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#ff8fab"/>
+      <stop offset="60%" stop-color="#e0245e"/>
+      <stop offset="100%" stop-color="#8f0f3a"/>
+    </radialGradient>
+    <symbol id="rose" viewBox="0 0 200 260">
+      <path d="M100 150 C100 190 96 220 92 255" stroke="#3d9b54" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M97 205 C70 185 50 190 40 175 C65 172 88 182 97 205Z" fill="#43a85d"/>
+      <path d="M99 225 C125 205 148 210 160 192 C132 190 108 202 99 225Z" fill="#2f8a47"/>
+      <circle cx="100" cy="95" r="70" fill="url(#pg)"/>
+      <path d="M45 85 C45 40 100 20 100 20 C100 20 155 40 155 85 C155 120 125 140 100 140 C75 140 45 120 45 85Z" fill="#c2185b" opacity="0.65"/>
+      <path d="M62 90 C62 55 100 42 100 42 C100 42 138 55 138 90 C138 115 118 128 100 128 C82 128 62 115 62 90Z" fill="#e0245e"/>
+      <path d="M76 90 C76 68 100 60 100 60 C100 60 124 68 124 90 C124 104 112 112 100 112 C88 112 76 104 76 90Z" fill="#ff5c8a"/>
+      <path d="M88 90 C88 78 100 74 100 74 C100 74 112 78 112 90 C112 97 106 100 100 100 C94 100 88 97 88 90Z" fill="#8f0f3a"/>
+      <path d="M100 74 C94 82 94 94 100 100" stroke="#ff9bb5" stroke-width="2" fill="none" opacity="0.7"/>
+    </symbol>
+  </defs>
+</svg>
+
+<canvas id="fx"></canvas>
+
+<!-- Lock -->
+<div id="lock">
+  <svg class="lock-rose"><use href="#rose"/></svg>
+  <h2 class="title-font">لميرا بس</h2>
+  <p>اكتبي الرمز السري حتى تنفتح المفاجأة 🔒</p>
+  <div class="dots" id="dots"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="keypad" id="keypad">
+    <button>1</button><button>2</button><button>3</button>
+    <button>4</button><button>5</button><button>6</button>
+    <button>7</button><button>8</button><button>9</button>
+    <button class="ghost"></button><button>0</button><button id="del">⌫</button>
+  </div>
+  <div id="lockMsg"></div>
+</div>
+
+<!-- Gate -->
+<div id="gate">
+  <svg class="hero-rose" style="width:130px;height:170px;margin-bottom:10px"><use href="#rose"/></svg>
+  <h2 class="title-font">هلا ميرا 💗</h2>
+  <p>مجهّز لج شي من گلبي.<br>شغّلي الصوت وخلّيها لحظة هادية.</p>
+  <button class="glow-btn" id="openBtn">افتحي المفاجأة 🌹</button>
+</div>
+
+<button id="mute" aria-label="الصوت">🔊</button>
+<audio id="song" src="love-song.mp3" preload="auto" loop></audio>
+
+<main>
+  <section class="hero">
+    <svg class="hero-rose reveal" style="height:222px"><use href="#rose"/></svg>
+    <h1 class="title-font reveal">ميرا</h1>
+    <div class="sub reveal" id="typed"></div>
+    <div class="scroll-hint reveal">اسحبي للأسفل ⌄</div>
+  </section>
+
+  <section>
+    <div class="glass reveal">
+      <h2 class="title-font">اني اسف😔💔</h2>
+      <p>اني قصرت وياج وادري جان الغلط مني وادري اعتذاري قليل بحقج بس ماريدج تنامين وانتي زعلانه</p>
+      <p>ياعمري ياحياتي تنامين زعلانه من وراي؟😔💔</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="glass reveal">
+      <h2 class="title-font" style="font-size:1.8rem;line-height:1.7">انتي بالنسبة الي مو بنية عادية ابد…</h2>
+      <p>انتي اعز انسانه عندي</p>
+      <p>اكثر شخص احبنه بالدنيا كلها</p>
+      <p>احبج واحب شوفتج واحب سوالفج واحب نكدج واحب غيرتج واحب شخصيتج الطفولية  واحب غيرتج واحب كلشي بيج 😔♥️</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="glass reveal">
+      <p>هو اني كم ميرا عندي قابل؟؟😔♥️</p>
+      <p>هي بس ميرا وحدة عندي واموووووووووتتت علييييهههاااا</p>
+      <p>ميرا حياتي انتي عمري انتي عيوني انتي گلبي انتي</p>
+      <p>شيصير بيناتنا زعل راح ابقى احبج للابد♥️😔<br>
+      وراح احاول مرا ومرتين وعشرة والف مره علمودج انتي<br>
+      لان انتي تستاهلين احاول علمودج😔♥️</p>
+      <p>احبج ام خدود😂😘♥️</p>
+    </div>
+  </section>
+
+  <section class="ask">
+    <h2 class="title-font reveal">تسامحيني؟ 🥹</h2>
+    <div class="btns reveal" id="btns">
+      <button class="btn yes" id="yes">اي طبعاً 💖</button>
+      <button class="btn no" id="no">لا</button>
+    </div>
+  </section>
+
+  <section id="final">
+    <svg class="hero-rose bloom" style="height:222px"><use href="#rose"/></svg>
+    <h2 class="title-font">أحبج يا ميرا ❤️</h2>
+    <p>ماكو مثلج بالدنيا، وكل يوم ويّاج هو أحلى يوم 🌹</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  // SHA-256 of the passcode (not stored as plain text)
+  const HASH = "6ff86f1223167a273c888d95a4571e7bdcaec8a2728006a48c87f4ca7e0f0a57";
+  const LEN = 7;
+
+  /* ---------- Passcode ---------- */
+  let entered = "";
+  const dots = [...document.querySelectorAll("#dots span")];
+  const msg = document.getElementById("lockMsg");
+  const lock = document.getElementById("lock");
+
+  async function sha256(s) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  function paint() { dots.forEach((d, i) => d.classList.toggle("on", i < entered.length)); }
+
+  async function check() {
+    let ok = false;
+    try { ok = (await sha256(entered)) === HASH; } catch (e) { ok = false; }
+    if (ok) {
+      msg.textContent = "";
+      lock.classList.add("gone");
+      document.getElementById("gate").classList.add("show");
+    } else {
+      msg.textContent = "الرمز غلط 💔";
+      document.getElementById("dots").classList.add("shake");
+      setTimeout(() => {
+        document.getElementById("dots").classList.remove("shake");
+        entered = ""; paint(); msg.textContent = "";
+      }, 700);
+    }
+  }
+  document.getElementById("keypad").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b || b.classList.contains("ghost")) return;
+    if (b.id === "del") { entered = entered.slice(0, -1); paint(); return; }
+    if (entered.length >= LEN) return;
+    entered += b.textContent.trim();
+    paint();
+    if (entered.length === LEN) check();
+  });
+  document.addEventListener("keydown", e => {
+    if (lock.classList.contains("gone")) return;
+    if (/^[0-9]$/.test(e.key) && entered.length < LEN) { entered += e.key; paint(); if (entered.length === LEN) check(); }
+    if (e.key === "Backspace") { entered = entered.slice(0, -1); paint(); }
+  });
+
+  /* ---------- Music: optional love-song.mp3, otherwise public-domain "Greensleeves" played live ---------- */
+  const song = document.getElementById("song");
+  let ctx = null, master = null, muted = false, usingSynth = false;
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+
+  function makeReverb(ac) {
+    const len = ac.sampleRate * 3.2, buf = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+    }
+    const conv = ac.createConvolver(); conv.buffer = buf; return conv;
+  }
+  function tone(type, freq, t, dur, vol, dest, attack = 0.04) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  // Greensleeves (traditional, 16th century, public domain), 6/8, eighth-note units
+  const E8 = 0.32;
+  const pads = { Am: [57, 60, 64], G: [55, 59, 62], E: [52, 56, 59], C: [52, 55, 60] };
+  const bass = { Am: 45, G: 43, E: 40, C: 48 };
+  const barChords = ["Am","Am","G","Am","Am","E","C","G","Am","E","Am"];   // bar 0 holds the pick-up
+  const tune = [
+    [69,2],
+    [72,2],[74,1],[76,2],[77,1],
+    [76,2],[74,1],[71,2],[67,1],
+    [69,2],[71,1],[72,2],[69,1],
+    [69,2],[68,1],[69,2],[71,1],
+    [68,3],[64,3],
+    [72,2],[74,1],[76,2],[77,1],
+    [76,2],[74,1],[71,2],[67,1],
+    [69,2],[71,1],[72,2],[71,1],
+    [69,2],[68,1],[66,2],[68,1],
+    [69,6]
+  ];
+
+  function startSynth() {
+    if (usingSynth) return;
+    usingSynth = true;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    if (ctx.state === "suspended") ctx.resume();
+    master = ctx.createGain(); master.gain.value = muted ? 0 : 0.5;
+    const comp = ctx.createDynamicsCompressor();
+    const dry = ctx.createGain(); dry.gain.value = 0.8;
+    const wet = ctx.createGain(); wet.gain.value = 0.5;
+    const rev = makeReverb(ctx);
+    dry.connect(master); rev.connect(wet); wet.connect(master);
+    master.connect(comp); comp.connect(ctx.destination);
+
+    const bar = 6 * E8, loopLen = barChords.length * bar;
+    let nextLoop = ctx.currentTime + 0.3;
+
+    function scheduleLoop(t0) {
+      barChords.forEach((name, i) => {
+        const t = t0 + i * bar;
+        pads[name].forEach(n => {
+          tone("sine", mtof(n), t, bar * 1.1, 0.045, dry, 0.5);
+          tone("triangle", mtof(n) * 1.004, t, bar * 1.1, 0.02, rev, 0.6);
+        });
+        tone("sine", mtof(bass[name] - 12), t, E8 * 5, 0.15, dry, 0.03);
+        tone("sine", mtof(bass[name] - 12), t + E8 * 3, E8 * 3, 0.09, dry, 0.03);
+        // soft arpeggio
+        const ch = pads[name];
+        [0,1,2,1,2,1].forEach((k, j) => tone("triangle", mtof(ch[k] + 12), t + j * E8, E8 * 3, 0.03, rev, 0.015));
+      });
+      let pos = 4;                           // pick-up starts 4 eighths into bar 0
+      tune.forEach(([m, d]) => {
+        const st = t0 + pos * E8, du = d * E8;
+        tone("sine", mtof(m), st, du + 0.9, 0.13, rev, 0.012);
+        tone("sine", mtof(m), st, du + 0.5, 0.08, dry, 0.012);
+        tone("triangle", mtof(m) * 2, st, du * 0.8 + 0.3, 0.02, rev, 0.01);
+        pos += d;
+      });
+    }
+    function tick() {
+      while (nextLoop < ctx.currentTime + 2) { scheduleLoop(nextLoop); nextLoop += loopLen + 0.6; }
+    }
+    tick(); setInterval(tick, 500);
+  }
+
+  function startMusic() {
+    song.volume = 0.85;
+    const fallback = () => startSynth();
+    song.addEventListener("error", fallback, { once: true });
+    const p = song.play();
+    if (p && p.catch) p.catch(fallback);
+    setTimeout(() => { if (song.paused && !usingSynth) fallback(); }, 2500);
+  }
+
+  const muteBtn = document.getElementById("mute");
+  muteBtn.addEventListener("click", () => {
+    muted = !muted;
+    muteBtn.textContent = muted ? "🔇" : "🔊";
+    song.muted = muted;
+    if (master) master.gain.value = muted ? 0 : 0.5;
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!ctx) return;
+    if (document.hidden) ctx.suspend(); else if (!muted) ctx.resume(); else ctx.resume();
+  });
+
+  /* ---------- Gate ---------- */
+  document.getElementById("openBtn").addEventListener("click", () => {
+    startMusic();
+    muteBtn.classList.add("show");
+    document.getElementById("gate").classList.add("gone");
+    document.body.classList.remove("locked");
+    setTimeout(typeLines, 900);
+    observe();
+  });
+
+  /* ---------- Typewriter ---------- */
+  const lines = ["لأنج تستاهلين كل الورد 🌹", "وكل الحچي الحلو 💌", "وكل شي حلو بهالدنيا ✨"];
+  function typeLines() {
+    const el = document.getElementById("typed");
+    let l = 0, c = 0;
+    (function tick() {
+      const t = lines[l];
+      el.textContent = t.slice(0, c++);
+      if (c <= t.length) setTimeout(tick, 70);
+      else { c = 0; l = (l + 1) % lines.length; setTimeout(tick, 1800); }
+    })();
+  }
+
+  /* ---------- Scroll reveal ---------- */
+  function observe() {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add("in");
+    }), { threshold: 0.25 });
+    document.querySelectorAll(".reveal").forEach((el, i) => {
+      el.style.transitionDelay = (i % 4) * 0.12 + "s";
+      io.observe(el);
+    });
+  }
+
+  /* ---------- Playful "no" button ---------- */
+  const no = document.getElementById("no"), yes = document.getElementById("yes"), box = document.getElementById("btns");
+  const dodge = () => {
+    const r = box.getBoundingClientRect();
+    no.style.position = "absolute";
+    no.style.left = Math.random() * Math.max(10, r.width - 90) + "px";
+    no.style.top = Math.random() * Math.max(10, r.height - 50) + "px";
+  };
+  no.addEventListener("mouseenter", dodge);
+  no.addEventListener("touchstart", e => { e.preventDefault(); dodge(); }, { passive: false });
+  no.addEventListener("click", dodge);
+
+  yes.addEventListener("click", () => {
+    const f = document.getElementById("final");
+    f.classList.add("show");
+    burst(120);
+    setTimeout(() => f.scrollIntoView({ behavior: "smooth" }), 300);
+    setTimeout(() => burst(80), 1200);
+  });
+
+  /* ---------- Canvas: falling petals, hearts, sparkles ---------- */
+  const cv = document.getElementById("fx"), c2 = cv.getContext("2d");
+  let W, H, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function resize() {
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cv.style.width = W + "px"; cv.style.height = H + "px";
+    c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener("resize", resize); resize();
+
+  const items = [];
+  const colors = ["#ff4d79", "#ff7a9c", "#e0245e", "#ffb3c6", "#c2185b"];
+  function petal(x, y, burstMode) {
+    return {
+      x: x ?? Math.random() * W, y: y ?? -20,
+      s: 8 + Math.random() * 12,
+      vx: burstMode ? (Math.random() - 0.5) * 10 : (Math.random() - 0.5) * 0.8,
+      vy: burstMode ? -Math.random() * 9 - 2 : 0.8 + Math.random() * 1.6,
+      a: Math.random() * 6.28, va: (Math.random() - 0.5) * 0.05,
+      c: colors[Math.floor(Math.random() * colors.length)],
+      heart: Math.random() < 0.25, life: burstMode ? 1 : null, sway: Math.random() * 6.28
+    };
+  }
+  function drawPetal(p) {
+    c2.save(); c2.translate(p.x, p.y); c2.rotate(p.a);
+    c2.fillStyle = p.c; c2.globalAlpha = p.life ?? 0.85;
+    c2.beginPath();
+    if (p.heart) {
+      const s = p.s * 0.6;
+      c2.moveTo(0, s * 0.4);
+      c2.bezierCurveTo(-s, -s * 0.4, -s * 0.6, -s * 1.3, 0, -s * 0.5);
+      c2.bezierCurveTo(s * 0.6, -s * 1.3, s, -s * 0.4, 0, s * 0.4);
+    } else {
+      c2.moveTo(0, -p.s);
+      c2.bezierCurveTo(p.s * 0.9, -p.s * 0.6, p.s * 0.7, p.s * 0.8, 0, p.s);
+      c2.bezierCurveTo(-p.s * 0.7, p.s * 0.8, -p.s * 0.9, -p.s * 0.6, 0, -p.s);
+    }
+    c2.fill(); c2.restore();
+  }
+  function burst(n) { for (let i = 0; i < n; i++) items.push(petal(W / 2, H * 0.65, true)); }
+
+  const stars = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + 0.3, t: Math.random() * 6 }));
+
+  let last = 0;
+  function loop(t) {
+    c2.clearRect(0, 0, W, H);
+    for (const s of stars) {
+      s.t += 0.02;
+      c2.globalAlpha = 0.3 + Math.sin(s.t) * 0.3;
+      c2.fillStyle = "#ffe9c7";
+      c2.beginPath(); c2.arc(s.x * W, s.y * H, s.r, 0, 6.28); c2.fill();
+    }
+    if (t - last > 380 && items.length < 70) { items.push(petal()); last = t; }
+    for (let i = items.length - 1; i >= 0; i--) {
+      const p = items[i];
+      p.sway += 0.02; p.x += p.vx + Math.sin(p.sway) * 0.5; p.y += p.vy; p.a += p.va;
+      if (p.life !== null) { p.vy += 0.18; p.life -= 0.008; }
+      drawPetal(p);
+      if (p.y > H + 30 || (p.life !== null && p.life <= 0)) items.splice(i, 1);
+    }
+    c2.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
