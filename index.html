@@ -380,11 +380,30 @@
 
   function startMusic() {
     song.volume = 0.85;
-    const fallback = () => startSynth();
-    song.addEventListener("error", fallback, { once: true });
-    const p = song.play();
-    if (p && p.catch) p.catch(fallback);
-    setTimeout(() => { if (song.paused && !usingSynth) fallback(); }, 2500);
+    // Try these file names in order; if none loads, play the built-in melody
+    const candidates = ["Love.mp3", "love.mp3", "I%20Wanna%20Be%20Yours.mp3", "love-song.mp3"];
+    let dbg = () => {};
+    if (location.hash === "#debug") {          // open the site with #debug at the end to see what happens
+      const d = document.createElement("div");
+      d.style.cssText = "position:fixed;bottom:10px;left:10px;right:10px;z-index:99;background:rgba(0,0,0,.8);color:#fff;font:12px monospace;padding:8px;direction:ltr;word-break:break-all";
+      document.body.appendChild(d);
+      dbg = m => { d.textContent = m; };
+    }
+    let i = 0;
+    const next = () => {
+      if (i >= candidates.length) { dbg("no mp3 found -> built-in melody"); startSynth(); return; }
+      const src = candidates[i++] + "?v=3";
+      dbg("trying " + src);
+      song.onerror = next;
+      song.src = src;
+      song.load();
+      const p = song.play();
+      if (p && p.catch) p.catch(err => {
+        if (err && err.name === "NotAllowedError") { dbg("play blocked -> built-in melody"); startSynth(); }
+      });
+    };
+    song.addEventListener("playing", () => dbg("playing: " + song.currentSrc), { once: true });
+    next();
   }
 
   const muteBtn = document.getElementById("mute");
